@@ -1,0 +1,547 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080912">
+<title>NEON ARCADE — Game Library</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #080912;
+    --panel: #111321;
+    --cyan: #00e5ff;
+    --purple: #9b5cff;
+    --text: #f5f7ff;
+    --muted: #858ba5;
+    --border: rgba(255,255,255,.09);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background:
+        radial-gradient(ellipse at 15% 10%, rgba(0,229,255,.10), transparent 35%),
+        radial-gradient(ellipse at 85% 35%, rgba(155,92,255,.10), transparent 35%);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .17;
+    background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 50px 50px;
+    mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+/* NAVIGATION */
+
+nav {
+    height: 78px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8%;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,9,18,.8);
+    backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.logo span { color: var(--cyan); }
+
+.nav-links {
+    display: flex;
+    gap: 32px;
+}
+
+.nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .3s;
+}
+
+.nav-links a:hover { color: var(--cyan); }
+
+.online {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #53ffa9;
+}
+
+.online::before {
+    content: "●";
+    margin-right: 8px;
+    text-shadow: 0 0 10px #53ffa9;
+}
+
+/* HERO */
+
+.hero {
+    max-width: 1200px;
+    margin: auto;
+    padding: 110px 30px 75px;
+    text-align: center;
+}
+
+.eyebrow {
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 5px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(38px, 7vw, 76px);
+    line-height: 1.15;
+    font-weight: 900;
+    letter-spacing: -2px;
+}
+
+.gradient {
+    background: linear-gradient(90deg, var(--cyan), #a47aff, #e17aff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    max-width: 540px;
+    margin: 22px auto 30px;
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+.hero-button {
+    display: inline-block;
+    text-decoration: none;
+    background: var(--cyan);
+    color: #080912;
+    padding: 15px 28px;
+    border-radius: 5px;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 2px;
+    transition: .3s;
+}
+
+.hero-button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 30px rgba(0,229,255,.4);
+}
+
+/* GAME LIBRARY */
+
+.library {
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px 30px 100px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 30px;
+}
+
+.section-heading h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 21px;
+    letter-spacing: 2px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 9px;
+}
+
+.count {
+    color: var(--cyan);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+}
+
+/* CARDS */
+
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.game-card {
+    position: relative;
+    min-width: 0;
+    background: linear-gradient(145deg, #171a2c, #0e101c);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: .35s ease;
+}
+
+.game-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(0,229,255,.55);
+    box-shadow: 0 15px 45px rgba(0,0,0,.4),
+                0 0 25px rgba(0,229,255,.08);
+}
+
+.game-art {
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.snake-art {
+    background:
+        radial-gradient(circle at center, rgba(0,255,145,.20), transparent 65%),
+        linear-gradient(135deg, #102c2a, #101b25);
+}
+
+.race-art {
+    background:
+        radial-gradient(circle at center, rgba(255,80,100,.22), transparent 65%),
+        linear-gradient(135deg, #30171e, #171522);
+}
+
+.future-art {
+    background:
+        radial-gradient(circle at center, rgba(155,92,255,.20), transparent 65%),
+        linear-gradient(135deg, #211a37, #111322);
+}
+
+.art-icon {
+    font-size: 83px;
+    filter: drop-shadow(0 0 25px rgba(0,229,255,.3));
+    transition: .4s;
+}
+
+.game-card:hover .art-icon {
+    transform: scale(1.13) rotate(-5deg);
+}
+
+.art-label {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    padding: 7px 10px;
+    border-radius: 4px;
+    background: rgba(0,0,0,.35);
+    backdrop-filter: blur(8px);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.game-info {
+    padding: 23px;
+}
+
+.game-info h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 17px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.game-info p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    min-height: 44px;
+    margin-bottom: 22px;
+}
+
+.play-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 13px;
+    border: 1px solid rgba(0,229,255,.5);
+    color: var(--cyan);
+    text-decoration: none;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    transition: .3s;
+}
+
+.play-button:hover {
+    background: var(--cyan);
+    color: #080912;
+    box-shadow: 0 0 20px rgba(0,229,255,.3);
+}
+
+.disabled-card {
+    opacity: .65;
+}
+
+.disabled-card:hover {
+    transform: none;
+    border-color: var(--border);
+    box-shadow: none;
+}
+
+.disabled-button {
+    border: 1px dashed #51536b;
+    color: #777b94;
+    cursor: default;
+}
+
+/* BOTTOM SECTION */
+
+.bottom-banner {
+    max-width: 1140px;
+    margin: 0 auto 80px;
+    padding: 35px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: linear-gradient(110deg, #121a2a, #171126);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.bottom-banner h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.bottom-banner p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.bottom-banner span {
+    font-size: 40px;
+}
+
+/* FOOTER */
+
+footer {
+    border-top: 1px solid var(--border);
+    padding: 30px 8%;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    color: #666c83;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+footer strong { color: var(--cyan); }
+
+/* MOBILE */
+
+@media(max-width: 850px) {
+    .game-grid { grid-template-columns: repeat(2, 1fr); }
+    .bottom-banner { margin-left: 25px; margin-right: 25px; }
+}
+
+@media(max-width: 560px) {
+    nav { padding: 0 20px; height: 68px; }
+    .nav-links { gap: 15px; }
+    .nav-links a { font-size: 11px; }
+    .online { display: none; }
+    .hero { padding: 85px 20px 65px; }
+    .library { padding: 20px 20px 70px; }
+    .game-grid { grid-template-columns: 1fr; }
+    .game-art { height: 200px; }
+    .section-heading h2 { font-size: 17px; }
+    .bottom-banner { padding: 25px; }
+    footer { flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">NEON<span>ARCADE.</span></div>
+
+    <div class="nav-links">
+        <a href="#">HOME</a>
+        <a href="#games">GAMES</a>
+    </div>
+
+    <div class="online">ALL SYSTEMS READY</div>
+</nav>
+
+<!-- HERO -->
+
+<section class="hero">
+    <div class="eyebrow">YOUR PERSONAL GAME COLLECTION</div>
+
+    <h1>
+        ENTER THE<br>
+        <span class="gradient">ARCADE.</span>
+    </h1>
+
+    <p>
+        A collection of games built for fun, challenge,
+        and endless entertainment. Choose your game
+        and let the competition begin.
+    </p>
+
+    <a href="#games" class="hero-button">
+        EXPLORE GAMES &nbsp; →
+    </a>
+</section>
+
+<!-- LIBRARY -->
+
+<section class="library" id="games">
+
+    <div class="section-heading">
+        <div>
+            <h2>GAME LIBRARY</h2>
+            <p>Select a game from the collection.</p>
+        </div>
+
+        <div class="count">02 / 03 GAMES</div>
+    </div>
+
+    <div class="game-grid">
+
+        <!-- GAME 1: SNAKE -->
+
+        <article class="game-card">
+            <div class="game-art snake-art">
+                <div class="art-label">ARCADE CLASSIC</div>
+                <div class="art-icon">🐍</div>
+            </div>
+
+            <div class="game-info">
+                <h3>SNAKE</h3>
+                <p>
+                    Grow longer, collect points, and avoid
+                    colliding with yourself.
+                </p>
+
+                <a href="snake.html" class="play-button">
+                    ▶ &nbsp; PLAY GAME
+                </a>
+            </div>
+        </article>
+
+        <!-- GAME 2: CAR RACE -->
+
+        <article class="game-card">
+            <div class="game-art race-art">
+                <div class="art-label">RACING</div>
+                <div class="art-icon">🏎️</div>
+            </div>
+
+            <div class="game-info">
+                <h3>CAR RACE</h3>
+                <p>
+                    Take the wheel, dodge obstacles,
+                    and push your driving skills.
+                </p>
+
+                <a href="car-race.html" class="play-button">
+                    ▶ &nbsp; PLAY GAME
+                </a>
+            </div>
+        </article>
+
+        <!-- GAME 3: FUTURE GAME -->
+
+        <article class="game-card disabled-card">
+            <div class="game-art future-art">
+                <div class="art-label">IN DEVELOPMENT</div>
+                <div class="art-icon">✦</div>
+            </div>
+
+            <div class="game-info">
+                <h3>COMING SOON</h3>
+                <p>
+                    Something new is being prepared.
+                    Stay tuned for the next release.
+                </p>
+
+                <div class="play-button disabled-button">
+                    LOCKED &nbsp; ✦
+                </div>
+            </div>
+        </article>
+
+    </div>
+</section>
+
+<!-- BOTTOM BANNER -->
+
+<section class="bottom-banner">
+    <div>
+        <h3>MORE GAMES. MORE FUN.</h3>
+        <p>
+            This is only the beginning.<br>
+            New experiences are coming to the arcade.
+        </p>
+    </div>
+
+    <span>🎮</span>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+    <div>© 2026 <strong>NEON ARCADE</strong></div>
+    <div>BUILT FOR GAMERS. POWERED BY CREATIVITY.</div>
+</footer>
+
+</body>
+</html>
